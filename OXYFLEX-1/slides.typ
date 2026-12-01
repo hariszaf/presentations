@@ -1451,252 +1451,254 @@
   #v(1fr)
 ]
 
+// ================
+//   unmute the rest 
+// ================
 
+// #slide[
+//   = SMETANA detailed mode
 
-#slide[
-  = SMETANA detailed mode
+//   #set text(0.7em)
 
-  #set text(0.7em)
+//   #sym.dot.c  *SCS (species coupling score):* measures the dependency of one species in the presence of the others to survive
 
-  #sym.dot.c  *SCS (species coupling score):* measures the dependency of one species in the presence of the others to survive
+//   #sym.dot.c *MUS (metabolite uptake score):* measures how frequently a species needs to uptake a metabolite to survive
 
-  #sym.dot.c *MUS (metabolite uptake score):* measures how frequently a species needs to uptake a metabolite to survive
+//   #sym.dot.c *MPS (metabolite production score):* measures the ability of a species to produce a metabolite
 
-  #sym.dot.c *MPS (metabolite production score):* measures the ability of a species to produce a metabolite
+//   #sym.dot.c *SMETANA:* the individual smetana score is a combination of the 3 scores above, it gives a measure of certainty on a cross-feeding interaction (species A receives metabolite X from species B).
+// ]
 
-  #sym.dot.c *SMETANA:* the individual smetana score is a combination of the 3 scores above, it gives a measure of certainty on a cross-feeding interaction (species A receives metabolite X from species B).
-]
+// #slide[
+//   = What the scores mean
+//   #set text(0.4em)
 
-#slide[
-  = What the scores mean
-  #set text(0.4em)
+//   #let ok  = rgb("#2e7d32")
+//   #let bad = rgb("#c62828")
+//   #let cell(tag, gloss, color) = box(
+//     width: 100%, inset: (x: 0.45em, y: 0.38em), radius: 5pt,
+//     fill: color.lighten(88%), stroke: 0.6pt + color.lighten(45%),
+//   )[
+//     #text(weight: "bold", fill: color.darken(12%))[#tag]
+//     #linebreak()
+//     #text(size: 0.8em, fill: luma(95))[#gloss]
+//   ]
+//   #let gloss(body) = text(size: 0.85em, fill: luma(115))[#body]
 
-  #let ok  = rgb("#2e7d32")
-  #let bad = rgb("#c62828")
-  #let cell(tag, gloss, color) = box(
-    width: 100%, inset: (x: 0.45em, y: 0.38em), radius: 5pt,
-    fill: color.lighten(88%), stroke: 0.6pt + color.lighten(45%),
-  )[
-    #text(weight: "bold", fill: color.darken(12%))[#tag]
-    #linebreak()
-    #text(size: 0.8em, fill: luma(95))[#gloss]
-  ]
-  #let gloss(body) = text(size: 0.85em, fill: luma(115))[#body]
+//   #grid(
+//     columns: (1fr, 1.08fr),
+//     column-gutter: 1.1em,
+//     align: top,
+//     [
+//       #titled-block(title: [The four outcomes #sym.dash.em the positive class is _facultative_])[
+//         #table(
+//           columns: (auto, 1fr, 1fr),
+//           stroke: none,
+//           inset: (x: 0.25em, y: 0.25em),
+//           align: center + horizon,
+//           [],
+//           text(weight: "bold", fill: accent)[called facultative],
+//           text(weight: "bold", fill: accent)[called not],
 
-  #grid(
-    columns: (1fr, 1.08fr),
-    column-gutter: 1.1em,
-    align: top,
-    [
-      #titled-block(title: [The four outcomes #sym.dash.em the positive class is _facultative_])[
-        #table(
-          columns: (auto, 1fr, 1fr),
-          stroke: none,
-          inset: (x: 0.25em, y: 0.25em),
-          align: center + horizon,
-          [],
-          text(weight: "bold", fill: accent)[called facultative],
-          text(weight: "bold", fill: accent)[called not],
+//           text(weight: "bold", fill: accent)[really \ facultative],
+//           cell([TP], [caught], ok),
+//           cell([FN], [a missed facultative], bad),
 
-          text(weight: "bold", fill: accent)[really \ facultative],
-          cell([TP], [caught], ok),
-          cell([FN], [a missed facultative], bad),
-
-          text(weight: "bold", fill: accent)[really \ not],
-          cell([FP], [an over-called aerobe], bad),
-          cell([TN], [left alone], ok),
-        )
-      ]
-      #v(0.35em)
-      #titled-block(title: [AUC #sym.dash.em the one that ignores the cut])[
-        Sweep the threshold from 1 down to 0 and plot sensitivity against
-        $1 - "specificity"$: that curve is the ROC, and the AUC is the area under it.
-        #v(0.2em)
-        Equivalently #sym.dash.en and more usefully #sym.dash.en it is *the chance that a
-        random facultative genome scores above a random non-facultative one*. It never looks
-        at where we cut, so it judges the _ranking_, never the calls.
-      ]
-      #v(0.3em)
-      #gloss[Model M, genus held out: AUC *0.965*, sensitivity *0.867*,
-      specificity *0.937*, balanced accuracy *0.902*.]
-    ],
-    [
-      #titled-block(title: [The scores that do depend on the cut])[
-        $ "sensitivity" = "TP" / ("TP" + "FN") $
-        #gloss[of the genomes that really are facultative, the share we catch]
-        #v(0.3em)
-        $ "specificity" = "TN" / ("TN" + "FP") $
-        #gloss[of those that really are not, the share we leave alone]
-        #v(0.3em)
-        $ "accuracy" = ("TP" + "TN") / ("TP" + "TN" + "FP" + "FN") $
-        #v(0.3em)
-        $ "balanced accuracy" = ("sensitivity" + "specificity") / 2 $
-        #gloss[the mean of the first two, so each class counts once whatever its size]
-      ]
-      #v(0.3em)
-      #box(width: 100%, inset: 0.55em, radius: 6pt, fill: rgb("#f5e6b8"))[
-        *Why the balanced one.* Our labels are *3.3 : 1* non-facultative. Call every genome
-        non-facultative and plain accuracy is already *77%* #sym.dash.en balanced accuracy
-        puts that same do-nothing model back at *50%*.
-      ]
-    ],
-  )
-]
-
-
-
-
-
-// --- Two capacities: the with_o2 failure ------------------------------
-// docs/04-capacities.md ; results/capacity_models/summary.tsv
-// results/anaerobe_tolerance/{per_genus_holdout,top_features}.tsv
-#slide[
-  = Tolerance is not use
-  #set text(0.37em)
-  #grid(
-    columns: (1fr, 1.1fr),
-    column-gutter: 1.1em,
-    align: top,
-    [
-      #titled-block(title: [One word, two abilities])[
-        A genome is facultative when it can *grow without oxygen* #sym.dash.en and
-        *cope with oxygen*. One model per capacity, same features, same folds.
-        Separating them was worth doing because it makes a limit of the whole
-        project visible.
-      ]
-      #v(0.2em)
-      #table(
-        columns: (1fr, auto),
-        align: (left + horizon, right + horizon),
-        inset: (x: 0.45em, y: 0.4em),
-        stroke: (x, y) => (
-          top: if y == 0 { 0pt } else { 0.5pt + luma(220) },
-          bottom: if y == 0 { 1pt + accent } else { 0pt },
-        ),
-        fill: (x, y) => if y != 0 and calc.even(y) { luma(249) },
-        table.header(
-          text(weight: "bold", fill: accent)[Genus held out],
-          text(weight: "bold", fill: accent)[AUC],
-        ),
-        [`without_o2` #sym.dash.en grow without oxygen], [0.962],
-        [`with_o2` #sym.dash.en against weak negatives], [0.983],
-        [*`with_o2` #sym.dash.en documented O#sub[2]-tolerant \ anaerobes vs other anaerobes*],
-          [*0.359*],
-      )
-      #v(0.2em)
-      #text(size: 0.9em, fill: luma(120))[
-        0.983 is aerobes against anaerobes, which is easy. Ask the question we
-        actually wanted and the model is *below chance* #sym.dash.en it ranks the
-        tolerant ones _lower_.
-      ]
-    ],
-    [
-      // #titled-block(title: [Why this one cannot be supervised])[
-      //   *A "strictly anaerobic" record is not a survival test.* Nobody exposed the
-      //   organism to air and reported it died #sym.dash.en the phrase usually means it
-      //   was grown anaerobically. The negatives cannot be trusted, so it is trained
-      //   *positive-unlabelled*, Elkan#sym.dash.en#h(0pt)Noto $c = 0.87$.
-      // ]
-      #v(0.2em)
-      #titled-block(title: [A dedicated model splits the organisms mechanistically])[
-        Trained on anaerobes only, scoring each positive genus with that genus held
-        out #sym.dash.en median percentile among anaerobes:
-        #v(0.15em)
-        *Recovered* #sym.dash.en _Campylobacter_ 0.98, _Akkermansia_ 0.98,
-        _Bacteroides_ 0.97, _Porphyromonas_ 0.94 \
-        *Missed* #sym.dash.en _Veillonella_ 0.76, _Neomoorella_ 0.66
-        #v(0.15em)
-        Its top feature is `DoxX`: 94% of the positives, 27% of the rest.
-      ]
-    ],
-  )
-  #v(0.3em)
-  #box(width: 100%, inset: 0.55em, radius: 6pt, fill: rgb("#f5e6b8"))[
-    *The split is mechanistic, not statistical.* This feature set finds the organisms
-    that defend themselves the way its positives do #sym.dash.en the cytochrome _bd_
-    route. More trees will not fix it; documented positives outside the Bacteroidota,
-    and features for the other defences (Mn catalase, NADH oxidase/peroxidase,
-    rubrerythrin), might. *So it ships as a ranked candidate list, not a call* #sym.dash.en
-    and it does not overturn M: the capacity models put *751 of the 862 facultatives*
-    among M's evaluation genomes in the "both" group.
-  ]
-]
+//           text(weight: "bold", fill: accent)[really \ not],
+//           cell([FP], [an over-called aerobe], bad),
+//           cell([TN], [left alone], ok),
+//         )
+//       ]
+//       #v(0.35em)
+//       #titled-block(title: [AUC #sym.dash.em the one that ignores the cut])[
+//         Sweep the threshold from 1 down to 0 and plot sensitivity against
+//         $1 - "specificity"$: that curve is the ROC, and the AUC is the area under it.
+//         #v(0.2em)
+//         Equivalently #sym.dash.en and more usefully #sym.dash.en it is *the chance that a
+//         random facultative genome scores above a random non-facultative one*. It never looks
+//         at where we cut, so it judges the _ranking_, never the calls.
+//       ]
+//       #v(0.3em)
+//       #gloss[Model M, genus held out: AUC *0.965*, sensitivity *0.867*,
+//       specificity *0.937*, balanced accuracy *0.902*.]
+//     ],
+//     [
+//       #titled-block(title: [The scores that do depend on the cut])[
+//         $ "sensitivity" = "TP" / ("TP" + "FN") $
+//         #gloss[of the genomes that really are facultative, the share we catch]
+//         #v(0.3em)
+//         $ "specificity" = "TN" / ("TN" + "FP") $
+//         #gloss[of those that really are not, the share we leave alone]
+//         #v(0.3em)
+//         $ "accuracy" = ("TP" + "TN") / ("TP" + "TN" + "FP" + "FN") $
+//         #v(0.3em)
+//         $ "balanced accuracy" = ("sensitivity" + "specificity") / 2 $
+//         #gloss[the mean of the first two, so each class counts once whatever its size]
+//       ]
+//       #v(0.3em)
+//       #box(width: 100%, inset: 0.55em, radius: 6pt, fill: rgb("#f5e6b8"))[
+//         *Why the balanced one.* Our labels are *3.3 : 1* non-facultative. Call every genome
+//         non-facultative and plain accuracy is already *77%* #sym.dash.en balanced accuracy
+//         puts that same do-nothing model back at *50%*.
+//       ]
+//     ],
+//   )
+// ]
 
 
 
-// --- Three classes: the second modelling line -------------------------
-#slide[
-  = Three classes instead of two
-  #set text(0.4em)
-  #grid(
-    columns: (1.15fr, 1fr),
-    column-gutter: 1.1em,
-    align: top,
-    [
-      #titled-block(title: [The extremes first, the middle after])[
-        One binary label forces microaerophiles, aerotolerant anaerobes and
-        nanaerobes onto whichever side fits worst. Same features, same folds,
-        three classes instead — genus held out.
-      ]
-      #v(0.2em)
-      #table(
-        columns: (1.4fr, auto, auto, auto),
-        align: (left + horizon, right + horizon, right + horizon, right + horizon),
-        inset: (x: 0.45em, y: 0.4em),
-        stroke: (x, y) => (
-          top: if y == 0 { 0pt } else { 0.5pt + luma(220) },
-          bottom: if y == 0 { 1pt + accent } else { 0pt },
-        ),
-        fill: (x, y) => if y != 0 and calc.even(y) { luma(249) },
-        table.header(
-          text(weight: "bold", fill: accent)[Feature set],
-          text(weight: "bold", fill: accent)[Macro AUC],
-          text(weight: "bold", fill: accent)[Bal. acc.],
-          text(weight: "bold", fill: accent)[In between],
-        ),
-        [*264 Pfam/KO of model M*], [*0.951*], [*0.877*], [*0.911*],
-        [132 markers + sure Pfam/KO], [0.947], [0.866], [0.904],
-        [group-level presence], [0.940], [0.857], [0.893],
-        [132 marker genes only], [0.934], [0.844], [0.889],
-      )
-      #v(0.2em)
-      #text(size: 0.9em, fill: luma(120))[
-        Obligate anaerobes are nearly solved (0.98–0.99). *"In between" is the hard
-        class* — the same difficulty as the binary model, relocated to a class that
-        is now named honestly.
-      ]
-    ],
-    [
-      #titled-block(title: [The marker genes did not win])[
-        The 132 curated marker genes were the reason for this line. They lose to
-        the 264 published-gene-list features on every comparison — 0.934 against
-        *0.951* — and the ordering holds on explicit labels only.
-        #v(0.15em)
-        #text(size: 0.9em, fill: luma(120))[A curated feature set does not beat a broader one.
-        Worth knowing before anyone curates more genes.]
-      ]
-      #titled-block(title: [Three routes agree about the gut])[
-        #set text(0.95em)
-        #table(
-          columns: (1fr, auto),
-          align: (left + horizon, right + horizon),
-          inset: (x: 0.4em, y: 0.34em),
-          stroke: (x, y) => (top: if y == 0 { 0pt } else { 0.4pt + luma(225) }, bottom: 0pt),
-          [three-class, "sure" Pfam/KO], [471 (9.8%)],
-          [three-class, KO-derived genes], [585 (12.1%)],
-          [model M, binary], [596 (12.4%)],
-        )
-        #v(0.15em)
-        #text(size: 0.9em, fill: luma(120))[Two label schemes, two feature sets, one answer:
-        *10–12% of the 4,824 gut clusters are neither obligate*.]
-      ]
-      #box(width: 100%, inset: 0.5em, radius: 6pt, fill: rgb("#f5e6b8"))[
-        *Not finished.* The second round — telling a microaerophile from a
-        facultative anaerobe *inside* the middle group — has not been attempted.
-      ]
-    ],
-  )
-]
+
+
+// // --- Two capacities: the with_o2 failure ------------------------------
+// // docs/04-capacities.md ; results/capacity_models/summary.tsv
+// // results/anaerobe_tolerance/{per_genus_holdout,top_features}.tsv
+// #slide[
+//   = Tolerance is not use
+//   #set text(0.37em)
+//   #grid(
+//     columns: (1fr, 1.1fr),
+//     column-gutter: 1.1em,
+//     align: top,
+//     [
+//       #titled-block(title: [One word, two abilities])[
+//         A genome is facultative when it can *grow without oxygen* #sym.dash.en and
+//         *cope with oxygen*. One model per capacity, same features, same folds.
+//         Separating them was worth doing because it makes a limit of the whole
+//         project visible.
+//       ]
+//       #v(0.2em)
+//       #table(
+//         columns: (1fr, auto),
+//         align: (left + horizon, right + horizon),
+//         inset: (x: 0.45em, y: 0.4em),
+//         stroke: (x, y) => (
+//           top: if y == 0 { 0pt } else { 0.5pt + luma(220) },
+//           bottom: if y == 0 { 1pt + accent } else { 0pt },
+//         ),
+//         fill: (x, y) => if y != 0 and calc.even(y) { luma(249) },
+//         table.header(
+//           text(weight: "bold", fill: accent)[Genus held out],
+//           text(weight: "bold", fill: accent)[AUC],
+//         ),
+//         [`without_o2` #sym.dash.en grow without oxygen], [0.962],
+//         [`with_o2` #sym.dash.en against weak negatives], [0.983],
+//         [*`with_o2` #sym.dash.en documented O#sub[2]-tolerant \ anaerobes vs other anaerobes*],
+//           [*0.359*],
+//       )
+//       #v(0.2em)
+//       #text(size: 0.9em, fill: luma(120))[
+//         0.983 is aerobes against anaerobes, which is easy. Ask the question we
+//         actually wanted and the model is *below chance* #sym.dash.en it ranks the
+//         tolerant ones _lower_.
+//       ]
+//     ],
+//     [
+//       // #titled-block(title: [Why this one cannot be supervised])[
+//       //   *A "strictly anaerobic" record is not a survival test.* Nobody exposed the
+//       //   organism to air and reported it died #sym.dash.en the phrase usually means it
+//       //   was grown anaerobically. The negatives cannot be trusted, so it is trained
+//       //   *positive-unlabelled*, Elkan#sym.dash.en#h(0pt)Noto $c = 0.87$.
+//       // ]
+//       #v(0.2em)
+//       #titled-block(title: [A dedicated model splits the organisms mechanistically])[
+//         Trained on anaerobes only, scoring each positive genus with that genus held
+//         out #sym.dash.en median percentile among anaerobes:
+//         #v(0.15em)
+//         *Recovered* #sym.dash.en _Campylobacter_ 0.98, _Akkermansia_ 0.98,
+//         _Bacteroides_ 0.97, _Porphyromonas_ 0.94 \
+//         *Missed* #sym.dash.en _Veillonella_ 0.76, _Neomoorella_ 0.66
+//         #v(0.15em)
+//         Its top feature is `DoxX`: 94% of the positives, 27% of the rest.
+//       ]
+//     ],
+//   )
+//   #v(0.3em)
+//   #box(width: 100%, inset: 0.55em, radius: 6pt, fill: rgb("#f5e6b8"))[
+//     *The split is mechanistic, not statistical.* This feature set finds the organisms
+//     that defend themselves the way its positives do #sym.dash.en the cytochrome _bd_
+//     route. More trees will not fix it; documented positives outside the Bacteroidota,
+//     and features for the other defences (Mn catalase, NADH oxidase/peroxidase,
+//     rubrerythrin), might. *So it ships as a ranked candidate list, not a call* #sym.dash.en
+//     and it does not overturn M: the capacity models put *751 of the 862 facultatives*
+//     among M's evaluation genomes in the "both" group.
+//   ]
+// ]
+
+
+
+// // --- Three classes: the second modelling line -------------------------
+// #slide[
+//   = Three classes instead of two
+//   #set text(0.4em)
+//   #grid(
+//     columns: (1.15fr, 1fr),
+//     column-gutter: 1.1em,
+//     align: top,
+//     [
+//       #titled-block(title: [The extremes first, the middle after])[
+//         One binary label forces microaerophiles, aerotolerant anaerobes and
+//         nanaerobes onto whichever side fits worst. Same features, same folds,
+//         three classes instead — genus held out.
+//       ]
+//       #v(0.2em)
+//       #table(
+//         columns: (1.4fr, auto, auto, auto),
+//         align: (left + horizon, right + horizon, right + horizon, right + horizon),
+//         inset: (x: 0.45em, y: 0.4em),
+//         stroke: (x, y) => (
+//           top: if y == 0 { 0pt } else { 0.5pt + luma(220) },
+//           bottom: if y == 0 { 1pt + accent } else { 0pt },
+//         ),
+//         fill: (x, y) => if y != 0 and calc.even(y) { luma(249) },
+//         table.header(
+//           text(weight: "bold", fill: accent)[Feature set],
+//           text(weight: "bold", fill: accent)[Macro AUC],
+//           text(weight: "bold", fill: accent)[Bal. acc.],
+//           text(weight: "bold", fill: accent)[In between],
+//         ),
+//         [*264 Pfam/KO of model M*], [*0.951*], [*0.877*], [*0.911*],
+//         [132 markers + sure Pfam/KO], [0.947], [0.866], [0.904],
+//         [group-level presence], [0.940], [0.857], [0.893],
+//         [132 marker genes only], [0.934], [0.844], [0.889],
+//       )
+//       #v(0.2em)
+//       #text(size: 0.9em, fill: luma(120))[
+//         Obligate anaerobes are nearly solved (0.98–0.99). *"In between" is the hard
+//         class* — the same difficulty as the binary model, relocated to a class that
+//         is now named honestly.
+//       ]
+//     ],
+//     [
+//       #titled-block(title: [The marker genes did not win])[
+//         The 132 curated marker genes were the reason for this line. They lose to
+//         the 264 published-gene-list features on every comparison — 0.934 against
+//         *0.951* — and the ordering holds on explicit labels only.
+//         #v(0.15em)
+//         #text(size: 0.9em, fill: luma(120))[A curated feature set does not beat a broader one.
+//         Worth knowing before anyone curates more genes.]
+//       ]
+//       #titled-block(title: [Three routes agree about the gut])[
+//         #set text(0.95em)
+//         #table(
+//           columns: (1fr, auto),
+//           align: (left + horizon, right + horizon),
+//           inset: (x: 0.4em, y: 0.34em),
+//           stroke: (x, y) => (top: if y == 0 { 0pt } else { 0.4pt + luma(225) }, bottom: 0pt),
+//           [three-class, "sure" Pfam/KO], [471 (9.8%)],
+//           [three-class, KO-derived genes], [585 (12.1%)],
+//           [model M, binary], [596 (12.4%)],
+//         )
+//         #v(0.15em)
+//         #text(size: 0.9em, fill: luma(120))[Two label schemes, two feature sets, one answer:
+//         *10–12% of the 4,824 gut clusters are neither obligate*.]
+//       ]
+//       #box(width: 100%, inset: 0.5em, radius: 6pt, fill: rgb("#f5e6b8"))[
+//         *Not finished.* The second round — telling a microaerophile from a
+//         facultative anaerobe *inside* the middle group — has not been attempted.
+//       ]
+//     ],
+//   )
+// ]
 
 
 
@@ -1776,54 +1778,54 @@
 
 
 
-// --- Closing ask for the OXYFLEX section ------------------------------
-// docs/report.md "What would move the numbers" ; docs/05-gut.md ; 07-ceiling.md
-#slide[
-  #set text(0.8em)
-  = Some help would be more than welcome! 
-  #set text(0.50em)
-  #grid(
-    columns: (1fr, 1fr),
-    column-gutter: 1.1em,
-    row-gutter: 0.45em,
-    align: top,
-    titled-block(title: [1. What do we do about RF39?])[
-      87 calls on no taxonomic support, 15% of every facultative call in the gut.
-      *Ship an exclusion rule*, or *ship the `support` column* and let the reader
-      decide? \
-      #text(fill: luma(115))[The model cannot make this call for itself, and an
-      exclusion rule is a judgement about what the catalogue is _for_.]
-    ],
-    titled-block(title: [2. Where do we cut?])[
-      The threshold maximises balanced accuracy, and that is why *106 facultatives
-      are missed against 90 aerobes over-called*. For a project that would rather
-      over-call, this is backwards. \
-      #text(fill: luma(115))[Moving it costs nothing and has not been done. What
-      should it be optimising?]
-    ],
-    // titled-block(title: [3. Is the middle group worth finishing?])[
-    //   The three-class model names microaerophiles and aerotolerant anaerobes
-    //   honestly but does not yet separate them *from each other*. \
-    //   #text(fill: luma(115))[That second round is the one modelling direction not
-    //   yet exhausted #sym.dash.en and the only one.]
-    // ],
-    // titled-block(title: [4. Who has the genomes?])[
-    //   *More genera from organisms somebody has actually grown* is the only lever
-    //   left: 41% of facultatives are missed where the family is thin, 9% where it is
-    //   not. \
-    //   #text(fill: luma(115))[Not a modelling problem. A collection problem.]
-    // ],
-  )
-  #v(0.3em)
-  #box(width: 100%, inset: 0.5em, radius: 6pt, fill: rgb("#f5e6b8"))[
-    *And one that needs a person, not a method.* The genera the model confuses
-    #sym.dash.en _Corynebacterium_, _Bacillus_, _Paenibacillus_ #sym.dash.en are the
-    same ones whose literature notes are only genus-level. *The label noise and the
-    model error are in the same place.*
-  ]
-  #v(0.2em)
-  #align(center)[#text(size: 1.05em)[
-    #emoji.excl #emoji.lightbulb *What do you think?* Anybody who works on gut
-    anaerobes, or has cultured genomes to spare?
-  ]]
-]
+// // --- Closing ask for the OXYFLEX section ------------------------------
+// // docs/report.md "What would move the numbers" ; docs/05-gut.md ; 07-ceiling.md
+// #slide[
+//   #set text(0.8em)
+//   = Some help would be more than welcome! 
+//   #set text(0.50em)
+//   #grid(
+//     columns: (1fr, 1fr),
+//     column-gutter: 1.1em,
+//     row-gutter: 0.45em,
+//     align: top,
+//     titled-block(title: [1. What do we do about RF39?])[
+//       87 calls on no taxonomic support, 15% of every facultative call in the gut.
+//       *Ship an exclusion rule*, or *ship the `support` column* and let the reader
+//       decide? \
+//       #text(fill: luma(115))[The model cannot make this call for itself, and an
+//       exclusion rule is a judgement about what the catalogue is _for_.]
+//     ],
+//     titled-block(title: [2. Where do we cut?])[
+//       The threshold maximises balanced accuracy, and that is why *106 facultatives
+//       are missed against 90 aerobes over-called*. For a project that would rather
+//       over-call, this is backwards. \
+//       #text(fill: luma(115))[Moving it costs nothing and has not been done. What
+//       should it be optimising?]
+//     ],
+//     // titled-block(title: [3. Is the middle group worth finishing?])[
+//     //   The three-class model names microaerophiles and aerotolerant anaerobes
+//     //   honestly but does not yet separate them *from each other*. \
+//     //   #text(fill: luma(115))[That second round is the one modelling direction not
+//     //   yet exhausted #sym.dash.en and the only one.]
+//     // ],
+//     // titled-block(title: [4. Who has the genomes?])[
+//     //   *More genera from organisms somebody has actually grown* is the only lever
+//     //   left: 41% of facultatives are missed where the family is thin, 9% where it is
+//     //   not. \
+//     //   #text(fill: luma(115))[Not a modelling problem. A collection problem.]
+//     // ],
+//   )
+//   #v(0.3em)
+//   #box(width: 100%, inset: 0.5em, radius: 6pt, fill: rgb("#f5e6b8"))[
+//     *And one that needs a person, not a method.* The genera the model confuses
+//     #sym.dash.en _Corynebacterium_, _Bacillus_, _Paenibacillus_ #sym.dash.en are the
+//     same ones whose literature notes are only genus-level. *The label noise and the
+//     model error are in the same place.*
+//   ]
+//   #v(0.2em)
+//   #align(center)[#text(size: 1.05em)[
+//     #emoji.excl #emoji.lightbulb *What do you think?* Anybody who works on gut
+//     anaerobes, or has cultured genomes to spare?
+//   ]]
+// ]

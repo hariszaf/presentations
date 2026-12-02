@@ -145,116 +145,7 @@
   ]
 )
 
-// --- MUTED: implementation detail, not model. Delete the /* */ to restore. ---
-/*
-#slide[
-  = Three stages, meeting on disk
 
-  #set text(0.5em)
-  #grid(
-    columns: (1fr, 1fr, 1fr),
-    column-gutter: 0.8em,
-    titled-block(title: [`Launch_script.py`])[
-      A flat parameter block and nested loops. Serialises *every*
-      parameter into a single JSON string and submits one cluster job
-      per realization, each with a fresh seed from `os.urandom(4)`.
-    ],
-    titled-block(title: [`main.py`])[
-      Pure glue, no functions. Parses `sys.argv[1]`, casts every field,
-      hands a `params` dict to `ee.full_model_evolution`.
-    ],
-    titled-block(title: [`ecologicalequations.py`])[
-      The model itself, 1215 lines: ecology (ODEs), evolution
-      (mutation / invasion), and all of the file writing.
-    ],
-  )
-  #v(0.4em)
-  #text(size: 0.9em, fill: luma(110))[
-    Nothing is passed in memory between the simulation and the analysis
-    layer --- they meet only through the files written in stage three.
-  ]
-]
-*/
-
-// --- MUTED: implementation detail, not model. Delete the /* */ to restore. ---
-/*
-#slide[
-  = Reading the code: the suffix convention
-
-  #set text(0.55em)
-  #grid(
-    columns: (1fr, 1fr),
-    column-gutter: 1em,
-    [
-      #table(
-        columns: 2,
-        stroke: none,
-        [`_avec`], [over *substances*],
-        [`_ivec`], [over *types*],
-        [`_tvec`], [over *sampled times*],
-        [`_mat`],  [substance $times$ substance],
-      )
-    ],
-    titled-block(title: [The state])[
-      `B_ivec` --- biomass of each type \
-      `S_avec` --- concentration of each substance
-    ],
-  )
-  #v(0.4em)
-  #text(size: 0.95em)[
-    Internalise this before reading anything else: it is used without
-    exception, and it is what makes the reshape gymnastics in the
-    vectorised equations legible.
-  ]
-]
-*/
-
-
-
-
-
-
-
-
-
-// --- MUTED: implementation detail, not model. Delete the /* */ to restore. ---
-/*
-#slide[
-  = What lands on disk
-
-  #set text(0.45em)
-  #grid(
-    columns: (1.15fr, 1fr),
-    column-gutter: 1em,
-    [
-      #table(
-        columns: 2,
-        stroke: none,
-        column-gutter: 0.6em,
-        [`params.json`],               [the full parameter set],
-        [`E_avec.txt`, `D_mat.txt`],   [the fixed environment],
-        [`t_data.npy`, `S_data.npy`],  [appended `np.save` blocks],
-        [`B_data.pkl`, `D_data.pkl`],  [appended `pickle` blocks],
-        [`identity_data.json`],        [who was alive, and when],
-      )
-      #v(0.3em)
-      The number of types changes over time, so $B$ and $D$ are
-      *ragged* --- hence pickle rather than `np.save`, and hence
-      "read until EOF" on the way back in.
-    ],
-    titled-block(title: [A species is a string])[
-      `get_pathways_id` maps each possible pathway to an integer derived
-      from its two energy levels, and a type is the join of the ones it
-      owns:
-      #v(0.3em)
-      #align(center)[`"3.7.12"`]
-      #v(0.3em)
-      Every species label downstream --- cohort analyses, networks,
-      figures --- is one of these.
-    ],
-  )
-]
-*/
 
 #slide[
   = Cross-feeding, competition, $rho$ #h(0.4em) #text(size: 0.4em, fill: luma(130))[(S8--S10)]
@@ -267,7 +158,7 @@
     relation out of two genomes in a medium somebody chose.
   ]
   #v(0.35em)
-  Cross-feeding from $i$ to $j$ --- $i$ eats $alpha$ and excretes $beta$, which $j$ then eats:
+  Cross-feeding from $i$ to $j$ --- $i$ eats $alpha$ and secretes $beta$, which $j$ then eats:
   $ c^+_(i j) = sum_(alpha beta delta) P^i_(alpha beta) P^j_(beta delta) r_i (S_alpha) r_j (S_beta) B_i B_j $
   Competition --- $i$ and $j$ reach for the same $alpha$:
   $ c^-_(i j) = sum_(alpha beta delta) P^i_(alpha beta) P^j_(alpha delta) r_i (S_alpha) r_j (S_alpha) B_i B_j $
@@ -339,11 +230,23 @@
       *Row 1 against row 2 --- does the inference recover the truth?* Only the
       model can be asked, because only there does a true $rho$ exist. Its
       interactions are *read off the fluxes*, never fitted.
+      #v(0.25em)
+      #text(size: 0.88em, fill: luma(105))[
+        *S16, panel A.* The inferred $rho$ "reliably captures the qualitative
+        trends of the true underlying net interaction" --- the supplement's only
+        statement of it.
+      ]
     ],
     box(width: 100%, inset: 0.5em, radius: 6pt, fill: rgb("#f5e6b8"))[
       *Row 2 against row 3 --- does the model's shift look like the patients'?*
       Compared method by method, so a bias of the method shows up on both
       sides and cancels in the comparison.
+      #v(0.25em)
+      #text(size: 0.88em, fill: luma(105))[
+        *S16* (FlashWeave) and *S17* (BEEM-Static), model beside CRC, IBD, IBS
+        and CDI in each. *S18* for LIMITS --- model and IBD only, and not all
+        comparisons reach significance.
+      ]
     ],
   )
   #v(0.4em)
@@ -374,8 +277,8 @@
       $C_(alpha beta)$ of running it.
     ],
     titled-block(title: [A lineage])[
-      Nothing but a *set of routes*, written as a matrix $P^i$. Two lineages
-      differ only in which routes they hold --- never in how fast they grow or
+      Nothing but a *set of routes*, written as a matrix $P^i_(alpha,beta)$. 
+      Two lineages differ only in which routes they hold --- never in how fast they grow or
       how well they take up a substance.
     ],
   )
@@ -385,108 +288,8 @@
     input, and *everything except that input is somebody's waste*. The medium is
     not given to the organisms; it is the thing they are collectively making.
   ]
+
 ]
-
-
-#slide[
-  = The simulation algorithm
-
-  #set text(0.47em)
-  *Start* with one substance --- the most energetic one, the only one fed ---
-  and a single lineage able to metabolise it.
-  #v(0.4em)
-  + Run the ecological dynamics (S14--S15) until the next invasion step.
-  + Remove every lineage that has fallen below $10^(-4) sum_i B_i$.
-  + Introduce one invader, its pathways drawn at random. It survives the step
-    only if its *invasion fitness* --- its initial per-capita growth rate in the
-    environment the residents have already built --- is positive.
-  + Repeat until the ending time.
-  #v(0.4em)
-  #text(size: 0.92em, fill: luma(110))[
-    Step 3 is the whole of the stochasticity. Everything else --- who persists,
-    which substances appear, what the community ends up looking like --- follows
-    deterministically from the equations and from who happened to arrive.
-  ]
-]
-
-#slide[
-  = The dynamics #h(0.5em) #text(size: 0.4em, fill: luma(130))[(S14--S15)]
-
-  #set text(0.5em)
-  Monod uptake $r_i (S) = r^"max" S / (K + S)$, one $r^"max"$ and one $K$ for
-  every lineage and every substance.
-
-  $ (dif B_i) / (dif t) = B_i (gamma_i sum_(alpha beta)^R r^"max"_(i,alpha) S_alpha / (K_(i,alpha) + S_alpha) P^i_(alpha beta) E_(alpha beta) - delta) $
-
-  $ (dif S_alpha) / (dif t) = h_alpha + sum_i^N sum_beta^R B_i (P^i_(beta alpha) r_i (S_beta) - P^i_(alpha beta) r_i (S_alpha)) - delta S_alpha $
-
-  #v(0.3em)
-  One $delta$, the chemostat outflow, washes out biomass and metabolites alike.
-  The two terms inside the substance sum are *production* and *consumption*;
-  the first is the only reason anything below $S_0$ is ever available.
-]
-
-
-#slide[
-  = The trade-off #h(0.5em) #text(size: 0.4em, fill: luma(130))[(S16--S18)]
-
-  #set text(0.46em)
-  Without a cost, owning every pathway is free upside and one generalist takes
-  the system. So the yield is penalised by the total cost a lineage carries,
-  $C_T^i = sum_(alpha beta) C_(alpha beta) P^i_(alpha beta)$:
-  $ gamma_i prop gamma dot g (C_T^i), #h(1em) g "decreasing" $
-  #v(0.2em)
-  #grid(
-    columns: (1fr, 1fr),
-    column-gutter: 1em,
-    titled-block(title: [Two families explored])[
-      $ g(x) = b / (1 + c x^nu) #h(1.5em) g(x) = b e^(-c x) $
-      #v(0.2em)
-      Main text: the first, with $b = 8$, $c = 6$, $nu = 1.1$.
-      #v(0.1em)
-      #text(fill: luma(110))[
-        The second family is reported as giving the same qualitative results.
-      ]
-    ],
-    titled-block(title: [The degenerate case])[
-      Take $g = 1 \/ C_T$ exactly. Then growth no longer depends on the pathway
-      configuration at all: every strategy is neutral, nothing is selected, and
-      the community freezes once the niches are filled.
-      #v(0.2em)
-      #text(fill: luma(110))[
-        Eq. S22, Fig. S24 --- ruled out as biologically implausible, since real
-        gut communities do keep turning over.
-      ]
-    ],
-  )
-]
-
-#slide[
-  = Why the trade-off needs an optimum #h(0.4em) #text(size: 0.4em, fill: luma(130))[(S19--S21)]
-
-  #set text(0.46em)
-  Assume every substance sits at a similar concentration. The per-capita growth
-  rate then collapses to a function of one number, the lineage's total
-  enzymatic investment:
-  $ "growth rate" prop g(C_T^i) e_T^i #h(2em) arrow.r.double #h(1em) g(C_T^i) C_T^i $
-  #v(0.2em)
-  the second step using $C_(alpha beta) = E_(alpha beta)$.
-  #v(0.3em)
-  #grid(
-    columns: (1fr, 1fr),
-    column-gutter: 1em,
-    titled-block(title: [What this buys])[
-      The peak of $g(C_T) C_T$ predicts the *mode* of the observed distribution
-      of enzymatic cost per lineage, and its flatness predicts the *width*.
-    ],
-    titled-block(title: [The design rule])[
-      The peak must fall *below* the most energetic single pathway, or only the
-      one best lineage survives. The closer the peak sits to the mode, the
-      richer the community.
-    ],
-  )
-]
-
 
 #slide[
   = Everything the model assumes
@@ -500,7 +303,7 @@
         are discrete events.
       - A *single* outflow $delta$ carries out biomass and metabolites alike.
       - Only $S_0$, the most energetic substance, is fed. Everything else
-        exists because somebody excreted it.
+        exists because somebody secretesd it.
       - $R = 30$ substances, one per energy level, evenly spaced down to zero.
     ],
     titled-block(title: [The metabolism])[
@@ -533,55 +336,181 @@
 ]
 
 
-#slide[
-  = What moves $rho$ --- and what does not
 
-  #set text(0.4em)
-  #box(width: 100%, inset: 0.45em, radius: 6pt, fill: rgb("#f5e6b8"))[
-    Read S8 and S9 once more: they are built from $P$, $r(S)$ and $B$. *There is
-    no $gamma$ in them* --- and since $r^"max"$ and $K$ are global, $r_i (S_alpha)$
-    is the same function for every lineage. *The trade-off has no term in $rho$.*
-    It reaches $rho$ only through who survives, at what abundance, and what is
-    left in the medium.
+#slide[
+  = The simulation algorithm
+
+  #set text(0.47em)
+  *Start* with one substance --- the most energetic one, the only one fed ---
+  and a single lineage able to metabolise it.
+  #v(0.4em)
+  + Run the ecological dynamics (S14--S15) until the next invasion step.
+  + Remove every lineage that has fallen below $10^(-4) sum_i B_i$.
+  + Introduce one invader, its pathways drawn at random. It survives the step
+    only if its *invasion fitness* --- its initial per-capita growth rate in the
+    environment the residents have already built --- is positive.
+  + Repeat until the ending time.
+  #v(0.4em)
+  #text(size: 0.92em, fill: luma(110))[
+    Step 3 is the whole of the stochasticity. Everything else --- who persists,
+    which substances appear, what the community ends up looking like --- follows
+    deterministically from the equations and from who happened to arrive.
   ]
-  #v(0.35em)
+]
+
+#slide[
+  = The dynamics #h(0.5em) #text(size: 0.4em, fill: luma(130))[(S14--S15)]
+
+  #set text(0.5em)
+  Monod uptake $r_i (S) = r^"max" S / (K + S)$, one $r^"max"$ and one $K$ for
+  every lineage and every substance\*.
+
+  $ (dif B_i) / (dif t) = B_i (gamma_i sum_(alpha beta)^R r^"max"_(i,alpha) S_alpha / (K_(i,alpha) + S_alpha) P^i_(alpha beta) E_(alpha beta) - delta) $
+
+  $ (dif S_alpha) / (dif t) = h_alpha + sum_i^N sum_beta^R B_i (P^i_(beta alpha) r_i (S_beta) - P^i_(alpha beta) r_i (S_alpha)) - delta S_alpha $
+
+  #v(0.3em)
+  One $delta$, the chemostat outflow, washes out biomass and metabolites alike.
+  The two terms inside the substance sum are *production* and *consumption*;
+  the first is the only reason anything below $S_0$ is ever available.
+
+  #v(2.8em)
+  #set text(0.85em, fill: luma(110))
+    \*  From the `crossfeeding_competition.py` script:\
+    _"r(S) per substance.  r_max and K are global (Table S1), so this is an
+    avec, not an ivec_avec -- every type sees the same uptake curve."_
+
+]
+
+
+#slide[
+  = The trade-off #h(0.5em) #text(size: 0.4em, fill: luma(130))[(S16--S18)]
+
+  #set text(0.40em)
+  Without a cost, owning every pathway is free upside and one generalist takes
+  the system. So $gamma$, the *energy-to-biomass conversion*, is penalised by
+  the total cost a lineage carries,
+  $C_T^i = sum_(alpha beta) C_(alpha beta) P^i_(alpha beta)$:
+  $ gamma_i prop gamma dot g (C_T^i), #h(1em) g "decreasing" $
+
   #grid(
     columns: (1fr, 1fr),
     column-gutter: 1em,
-    titled-block(title: [So what does the trade-off do?])[
-      - Fixes the *optimal investment* $C_T^*$, the peak of $g(C_T) C_T$ --- and
-        the realised distribution does peak there (S3F).
-      - Governs *how long a state lasts*: communities built of lineages nearer
-        that optimum are more stable (S12, Spearman $-0.51$, $p approx 10^(-5)$).
-      - Makes a structured community *possible at all*. Without it: one
-        generalist, and no pairs left to interact.
-      - *Change its functional form and both regimes survive* (S3, S4) --- so it
-        is not the knob that sets $rho$.
+    titled-block(title: [Two families of $g()$ explored])[
+      $ g(x) = b / (1 + c x^nu) #h(1.5em) "and", #h(1.5em)  g(x) = b e^(-c x) $
+      #v(0.2em)
+      Main text: with $b, c, and v$ being constants.
+      In the first family, $b = 8$, $c = 6$, $nu = 1.1$.
+      #v(0.1em)
+      #text(fill: luma(110))[
+        The second family is reported as giving the same qualitative results.
+      ]
     ],
-    titled-block(title: [What actually flips $rho$])[
-      - *Composition, arriving by chance.* S13 follows one realization through
-        healthy $arrow.r$ dysbiotic $arrow.r$ healthy, driven by which lineages
-        happen to turn up.
-      - Many lineages competing over only $R = 30$ substances $arrow.r$ forced
-        overlap $arrow.r$ $c^-$ dominates $arrow.r$ $rho < 0$.
-      - A thinner community *tiling the cascade*, each eating what another
-        excretes $arrow.r$ $c^+$ dominates $arrow.r$ $rho > 0$.
-      - S14 confirms it from the other end: dysbiotic states show more
-        mutualism and less competition.
+    titled-block(title: [The degenerate case])[
+      Take $g = 1 \/ C_T$ exactly. Then growth no longer depends on the pathway
+      configuration at all: every strategy is neutral, nothing is selected, and
+      the community freezes once the niches are filled.
+      #v(0.2em)
+      #text(fill: luma(110))[
+        Eq. S22, Fig. S24 --- ruled out as biologically implausible, since real
+        gut communities do keep turning over.
+      ]
     ],
   )
-  #v(0.35em)
-  #text(size: 0.95em)[
-    The trade-off and the growth rate decide *who is in the room*; composition
-    decides whether they eat the same things or feed each other; and that alone
-    is what $rho$ measures.
+
+  // I m first describing the format of the figure and the caption grid, then fill it.
+  // The whole figure is a grid - but the grid is part of the figure.
+  #[
+    #show figure: it => grid(
+      columns: (auto, 1fr),
+      column-gutter: 1em,
+      align: horizon,
+      it.body,
+      text(size: 0.9em, fill: luma(110))[#it.caption.body],
+    )
+    #figure(
+      image("figs/unrealistic2.png", height: 20%), //numbering: none,
+      caption: [
+        *Figure S24: Linear trade-offs yield biologically implausible dynamics.* 
+        Using a linear trade-off function $𝑔(𝐶_𝑇 ) = 1\/𝐶_𝑇$ , which lacks an optimum for Eq. S21. 
+        The system quickly becomes trapped in a *single community state* and exhibits negligible temporal variability, which is biologically unrealistic 
+        (#link("http://dx.doi.org/10.1038/s41467-021-27098-7")[Vandeputte, et al., 2021]).
+      ],
+    )
   ]
-  #v(0.15em)
-  #text(size: 0.88em, fill: luma(115))[
-    Diversity tracks this loosely --- Shannon correlates negatively with $rho$
-    (S15), but at a Shannon of 1.5 the net interaction can sit anywhere in
-    $[-0.1, 0.7]$. Which is why the state is defined by $rho$ and not by
-    diversity.
+
+
+]
+
+#slide[
+  = Why the trade-off needs an optimum #h(0.4em) #text(size: 0.4em, fill: luma(130))[(S19--S21)]
+
+  #set text(0.46em)
+  Assume every substance sits at a similar concentration. The per-capita growth
+  rate then collapses to a function of one number, the lineage's total
+  enzymatic investment:
+  $ "growth rate" prop g(C_T^i) e_T^i #h(2em) arrow.r.double #h(1em) g(C_T^i) C_T^i $
+  #v(0.2em)
+  the second step using $C_(alpha beta) = E_(alpha beta)$.
+  #v(0.3em)
+  #grid(
+    columns: (1fr, 1fr),
+    column-gutter: 1em,
+    titled-block(title: [What this buys])[
+      The peak of $g(C_T) C_T$ predicts the *mode* of the observed distribution
+      of enzymatic cost per lineage, and its flatness predicts the *width*.
+    ],
+    titled-block(title: [The design rule])[
+      The peak must fall *below* the most energetic single pathway, or only the
+      one best lineage survives. The closer the peak sits to the mode, the
+      richer the community.
+    ],
+  )
+]
+
+
+#slide[
+  #set text(0.85em)
+  = Leap of faith: where $c^+$ and $c^-$ come from
+
+  #set text(0.46em)
+  At a sampled time the model has only $B_i$, $S_alpha$ and $P^i$, with a global
+  uptake $r(S) = r^"max" S / (K + S)$. Two quantities follow --- the supplement
+  never names them, but both are already sitting inside Eq. S15:
+
+  $ u_i (alpha) = B_i thin r(S_alpha) sum_beta P^i_(alpha beta)
+    #h(3em)
+    e_i (beta) = B_i sum_alpha P^i_(alpha beta) thin r(S_alpha) $
+  #align(center)[
+    #text(size: 0.92em, fill: luma(110))[
+      the rate $i$ *consumes* $alpha$ #h(5.5em) the rate $i$ *secretes* $beta$
+    ]
+  ]
+  #v(0.3em)
+  #grid(
+    columns: (1fr, 1fr),
+    column-gutter: 1em,
+    titled-block(title: [Cross-feeding (S8)])[
+      $ c^+_(i j) = sum_beta e_i (beta) thin u_j (beta) $
+      #align(center)[#text(size: 0.9em)[$i$ secretes $beta$, $j$ eats it. Set $c^+_(i i) := 0$.]]
+    ],
+    titled-block(title: [Competition (S9)])[
+      $ c^-_(i j) = sum_alpha u_i (alpha) thin u_j (alpha) $
+      #align(center)[#text(size: 0.9em)[both reach for the same $alpha$.]]
+    ],
+  )
+  #v(0.3em)
+  The *only* difference is the index the two lineages are joined on. Collecting
+  $u$ and $e$ into $N times R$ tables $U$ and $E$: #h(0.6em)
+  $C^+ = E U^T$ #h(0.4em) (diagonal zeroed), #h(0.4em) $C^- = U U^T$ --- a Gram
+  matrix, hence symmetric and non-negative for free.
+  #v(0.3em)
+  #box(width: 100%, inset: 0.45em, radius: 6pt, fill: rgb("#f5e6b8"))[
+    Substitute them back and
+    $ (dif S_alpha) / (dif t) = h_alpha + sum_i e_i (alpha) - sum_i u_i (alpha) - delta S_alpha $
+    #v(-0.2em)
+    which *is* S15. So $u$ and $e$ are the model's own substance terms before the
+    sum over lineages: S15 keeps the totals, S8 and S9 keep the pairs.
   ]
 ]
 
@@ -633,6 +562,57 @@
   )
 ]
 
+#slide[
+  = What moves $rho$ --- and what does not
+
+  #set text(0.4em)
+  #box(width: 100%, inset: 0.45em, radius: 6pt, fill: rgb("#f5e6b8"))[
+    Read S8 and S9 once more: they are built from $P$, $r(S)$ and $B$. *There is
+    no $gamma$ in them* --- and since $r^"max"$ and $K$ are global, $r_i (S_alpha)$
+    is the same function for every lineage. *The trade-off has no term in $rho$.*
+    It reaches $rho$ only through who survives, at what abundance, and what is
+    left in the medium.
+  ]
+  #v(0.35em)
+  #grid(
+    columns: (1fr, 1fr),
+    column-gutter: 1em,
+    titled-block(title: [So what does the trade-off do?])[
+      - Fixes the *optimal investment* $C_T^*$, the peak of $g(C_T) C_T$ --- and
+        the realised distribution does peak there (S3F).
+      - Governs *how long a state lasts*: communities built of lineages nearer
+        that optimum are more stable (S12, Spearman $-0.51$, $p approx 10^(-5)$).
+      - Makes a structured community *possible at all*. Without it: one
+        generalist, and no pairs left to interact.
+      - *Change its functional form and both regimes survive* (S3, S4) --- so it
+        is not the knob that sets $rho$.
+    ],
+    titled-block(title: [What actually flips $rho$])[
+      - *Composition, arriving by chance.* S13 follows one realization through
+        healthy $arrow.r$ dysbiotic $arrow.r$ healthy, driven by which lineages
+        happen to turn up.
+      - Many lineages competing over only $R = 30$ substances $arrow.r$ forced
+        overlap $arrow.r$ $c^-$ dominates $arrow.r$ $rho < 0$.
+      - A thinner community *tiling the cascade*, each eating what another
+        secretes $arrow.r$ $c^+$ dominates $arrow.r$ $rho > 0$.
+      - S14 confirms it from the other end: dysbiotic states show more
+        mutualism and less competition.
+    ],
+  )
+  #v(0.35em)
+  #text(size: 0.95em)[
+    The trade-off and the growth rate decide *who is in the room*; composition
+    decides whether they eat the same things or feed each other; and that alone
+    is what $rho$ measures.
+  ]
+  #v(0.15em)
+  #text(size: 0.88em, fill: luma(115))[
+    Diversity tracks this loosely --- Shannon correlates negatively with $rho$
+    (S15), but at a Shannon of 1.5 the net interaction can sit anywhere in
+    $[-0.1, 0.7]$. Which is why the state is defined by $rho$ and not by
+    diversity.
+  ]
+]
 
 // =====================================================================
 //  PART IΙ  — Metabolic interaction indices 
@@ -728,13 +708,6 @@
   )
 ]
 
-
-// ---------------------------------------------------------------------
-//  Framing slide — what the indices actually measure.
-//  Fundamental vs realized niche: Hutchinson.
-//  Seed-set indices: Levy & Borenstein 2013 PNAS.
-//  COMPM / COOPM: Freilich et al. 2011 Nat Commun (check the lineage).
-// ---------------------------------------------------------------------
 #slide[
   = But what do they actually count for?
   #set text(0.4em)
@@ -857,7 +830,7 @@
 // example, each time. These three are Engels' (Dialectics of Nature,
 // 1883) — Levins & Lewontin give four principles instead, next slide.
 #slide[
-  = Principles, not laws
+  = Someo principles
   #set text(0.48em)
 
   _"Dialectics is nothing more than *the science of the general laws* of motion and development of nature, human society and thought."_ --  *Engels*, Anti-Dühring.
@@ -1019,3 +992,116 @@
     ],
   )
 ]
+
+
+// --- MUTED: implementation detail, not model. Delete the /* */ to restore. ---
+/*
+#slide[
+  = Three stages, meeting on disk
+
+  #set text(0.5em)
+  #grid(
+    columns: (1fr, 1fr, 1fr),
+    column-gutter: 0.8em,
+    titled-block(title: [`Launch_script.py`])[
+      A flat parameter block and nested loops. Serialises *every*
+      parameter into a single JSON string and submits one cluster job
+      per realization, each with a fresh seed from `os.urandom(4)`.
+    ],
+    titled-block(title: [`main.py`])[
+      Pure glue, no functions. Parses `sys.argv[1]`, casts every field,
+      hands a `params` dict to `ee.full_model_evolution`.
+    ],
+    titled-block(title: [`ecologicalequations.py`])[
+      The model itself, 1215 lines: ecology (ODEs), evolution
+      (mutation / invasion), and all of the file writing.
+    ],
+  )
+  #v(0.4em)
+  #text(size: 0.9em, fill: luma(110))[
+    Nothing is passed in memory between the simulation and the analysis
+    layer --- they meet only through the files written in stage three.
+  ]
+]
+*/
+
+// --- MUTED: implementation detail, not model. Delete the /* */ to restore. ---
+/*
+#slide[
+  = Reading the code: the suffix convention
+
+  #set text(0.55em)
+  #grid(
+    columns: (1fr, 1fr),
+    column-gutter: 1em,
+    [
+      #table(
+        columns: 2,
+        stroke: none,
+        [`_avec`], [over *substances*],
+        [`_ivec`], [over *types*],
+        [`_tvec`], [over *sampled times*],
+        [`_mat`],  [substance $times$ substance],
+      )
+    ],
+    titled-block(title: [The state])[
+      `B_ivec` --- biomass of each type \
+      `S_avec` --- concentration of each substance
+    ],
+  )
+  #v(0.4em)
+  #text(size: 0.95em)[
+    Internalise this before reading anything else: it is used without
+    exception, and it is what makes the reshape gymnastics in the
+    vectorised equations legible.
+  ]
+]
+*/
+
+
+
+
+
+
+
+
+
+// --- MUTED: implementation detail, not model. Delete the /* */ to restore. ---
+/*
+#slide[
+  = What lands on disk
+
+  #set text(0.45em)
+  #grid(
+    columns: (1.15fr, 1fr),
+    column-gutter: 1em,
+    [
+      #table(
+        columns: 2,
+        stroke: none,
+        column-gutter: 0.6em,
+        [`params.json`],               [the full parameter set],
+        [`E_avec.txt`, `D_mat.txt`],   [the fixed environment],
+        [`t_data.npy`, `S_data.npy`],  [appended `np.save` blocks],
+        [`B_data.pkl`, `D_data.pkl`],  [appended `pickle` blocks],
+        [`identity_data.json`],        [who was alive, and when],
+      )
+      #v(0.3em)
+      The number of types changes over time, so $B$ and $D$ are
+      *ragged* --- hence pickle rather than `np.save`, and hence
+      "read until EOF" on the way back in.
+    ],
+    titled-block(title: [A species is a string])[
+      `get_pathways_id` maps each possible pathway to an integer derived
+      from its two energy levels, and a type is the join of the ones it
+      owns:
+      #v(0.3em)
+      #align(center)[`"3.7.12"`]
+      #v(0.3em)
+      Every species label downstream --- cohort analyses, networks,
+      figures --- is one of these.
+    ],
+  )
+]
+*/
+

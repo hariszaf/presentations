@@ -148,6 +148,50 @@
 
 
 #slide[
+  = What the study is actually for
+
+  #set text(0.42em)
+  #grid(
+    columns: (1fr, 1fr, 1fr),
+    column-gutter: 0.8em,
+    titled-block(title: [The problem])[
+      *Dysbiosis has no agreed definition.* Previous work tested single species or
+      functions; the field's default current marker is *reduced diversity*.
+      #v(0.25em)
+      Re-examined across diseases, those signatures *vary by condition and by
+      cohort* --- and none of them says anything about the ecology underneath.
+    ],
+    titled-block(title: [The gap])[
+      Health and dysbiosis had already been proposed as *alternative stable
+      states*, but with #text(fill: rgb("#c62828"))[no mechanistic
+      justification].
+      #v(0.25em)
+      Hence the study came up with a *metabolically explicit model*, in which interactions are not assumed, but *emerge* from competition for shared resources and from
+      cross-feeding.
+    ],
+    titled-block(title: [What came out])[
+      *Two persistent states appear on their own*, matching real microbiomes in
+      $alpha$- and $beta$-diversity, dominance, number of functions and
+      excreted metabolites.
+      #v(0.25em)
+      Of the candidate readouts --- diversity, richness, number of substances
+      --- the one that separates them cleanly is the *balance of interactions*.
+      The labels then follow from it: $rho < 0$ healthy, $rho > 0$ dysbiotic.
+      #v(0.25em)
+      And *out of that, a metric* --- the ENBI.
+    ],
+  )
+  #v(0.4em)
+  #box(width: 100%, inset: 0.5em, radius: 6pt, fill: rgb("#f5e6b8"))[
+    *The model identified the balance of interactions, $rho$, as what separates
+    the two states it produces* --- which is what licenses calling them healthy
+    and dysbiotic. ENBI is that idea made measurable where only abundances
+    exist, so *the biomarker follows from the model, not the other way round.*
+  ]
+]
+
+
+#slide[
   = Cross-feeding, competition, $rho$ #h(0.4em) #text(size: 0.4em, fill: luma(130))[(S8--S10)]
 
   #set text(0.40em)
@@ -233,8 +277,7 @@
       #v(0.25em)
       #text(size: 0.88em, fill: luma(105))[
         *S16, panel A.* The inferred $rho$ "reliably captures the qualitative
-        trends of the true underlying net interaction" --- the supplement's only
-        statement of it.
+        trends of the true underlying net interaction".
       ]
     ],
     box(width: 100%, inset: 0.5em, radius: 6pt, fill: rgb("#f5e6b8"))[
@@ -469,6 +512,73 @@
 ]
 
 
+
+#slide[
+  = ENBI, and why the model came first
+
+  #set text(0.37em)
+  #grid(
+    columns: (1fr, 1.12fr),
+    column-gutter: 1em,
+    [
+      #titled-block(title: [The metric (S12)])[
+        $ "ENBI" = rho_"inferred"^D - "median"(rho_"inferred"^H) $
+        #v(0.2em)
+        $rho_"inferred"$ *recentred on that dataset's own healthy baseline.*
+        // Built on the inferred quantity, never on $rho$ 
+        // --- a biomarker has to be
+        // computable where no true $rho$ exists.
+      ]
+      #v(0.3em)
+      #titled-block(title: [What it is computed on])[
+        $rho_"inferred"$ is *one number per inferred network*, and a network
+        needs many samples --- one sample yields none. \
+        So the samples are *split by label first* and a network is then inferred per group. 
+        // and subsampling each group 500 times gives the distributions in S16--S18.
+      ]
+      #v(0.3em)
+      #titled-block(title: [Why recentre])[
+        The absolute value of $rho_"inferred"$ carries the fingerprint of the
+        cohort, the method and the profiler. Subtracting the healthy median
+        cancels it --- hence the robustness across subsampling, geography,
+        taxonomic level and profiling method (S19--S21).
+      ]
+    ],
+    [
+      #v(5em)
+      #box(width: 100%, inset: 0.5em, radius: 6pt, fill: rgb("#f5e6b8"))[
+        *The model is what makes ENBI a claim about ecology* rather than one
+        more correlate of disease. 
+        Take it away and ENBI is a number that
+        happens to separate cohorts, with no account of why and no reason to
+        expect it to travel --- precisely the kind of signature the study sets
+        out to replace.
+        // #v(0.25em)
+        // ENBI *provides mechanistic insight*, namely
+        // that dysbiosis is positive interactions coming to dominate. 
+        // That reading is not in the data. It is imported from the model.
+      ]
+      // #v(0.3em)
+      // #titled-block(title: [Where I would push])[
+      //   True $rho$ *is* available for every model sample --- it is what sorts
+      //   them into six healthy/unhealthy bins --- but it is then dropped. No
+      //   figure plots it against $rho_"inferred"$: S16--S18 compare those bins,
+      //   so the check is *ordinal, not a correlation*. The continuous version
+      //   was one merge away.
+      // ]
+      #v(0.3em)
+      #titled-block(title: [Α practical limit])[
+        ENBI is a *cohort-level* quantity: with FlashWeave or BEEM you cannot
+        compute it for one person, because you need a set of samples before
+        there is a network at all. 
+        Only LIMITS gives a per-individual value, and it wants $>= 20$ time points from that individual.
+      ]
+    ],
+  )
+]
+
+
+
 #slide[
   #set text(0.85em)
   = Leap of faith: where $c^+$ and $c^-$ come from
@@ -613,6 +723,7 @@
     diversity.
   ]
 ]
+
 
 // =====================================================================
 //  PART IΙ  — Metabolic interaction indices 

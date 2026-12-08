@@ -20,21 +20,14 @@
 // Use `none` for no logo, or e.g. place(bottom + right, dx: -1em, dy: -1em, image("figures/logo.jpg", width: 15%))
 #let s = {
   s.methods.touying-new-section-slide = none  // no "Content" slide at each new section
-  s.page-args.background = place(
-    bottom + right, 
-    dx: -1em, 
-    dy: -2em, 
-    image(
-      "figures/logo2_faded.png", 
-      width: 20%
-    )
-  )
+  s.page-args.background = none  // logo now only on the final slide
   s = (s.methods.colors)(
     self: s,
     primary: rgb("#b98ad5"),       // title bar, highlights
     primary-dark: rgb("#6a3d8a"),  // box headers
     secondary: rgb("#e0c8f0"),
     tertiary: rgb("#8e5bb5"),
+    neutral-darkest: rgb("#4c2d64"),  // header & footer bars (was black)
   )
   // bullets are built from the colour at register time, so rebuild them
   s.seu-knob-marker = box(width: 0.5em, place(dy: 0.1em, circle(
@@ -76,6 +69,7 @@
 #show raw: set text(font: "Fantasque Sans Mono")        // code
 #show math.equation: set text(font: "Lete Sans Math")   // maths
 #show heading: set text(font: "Excalifont")             // slide titles (optional)
+#set par(justify: false)  // no stretched word gaps in narrow boxes
 #show: slides.with(title-slide: false)
 
 #title-slide(
@@ -93,6 +87,8 @@
 
 
 // small publication badge for tool titles: journal + year
+// amber accent: use for the one key phrase of a slide
+#let key(body) = text(fill: rgb("#d2700e"), weight: "bold", body)
 #let pub(journal, year) = box(text(size: 0.6em, weight: "regular")[#h(0.3em)· _#(journal)_ #year])  // box: never splits across lines
 // tool logo, centred at the top of a box body
 #let tool-logo(path, height: 1.1cm) = align(center, image(path, height: height))
@@ -104,7 +100,7 @@
   #tblock(title: [Education & training])[
     - BSc — Biology, National \& Kapodestrian University of Athens, 2016
     - MSc — Bioinformatics, University of Crete, 2018
-    - PhD — Developing approaches for the analaysis of HTS, data integration \& metabolic networks, University of Crete, 2022
+    - PhD — Developing approaches for the analysis of HTS, data integration \& metabolic networks, University of Crete, 2022
   ]
 ][
   #set text(0.8em)
@@ -152,7 +148,7 @@
   ])[
   #set text(0.7em)
   #box(baseline: 30%, image("figures/prego_logo.png", height: 0.9cm)) #h(0.5em)
-  Extracting _Processes - Environments - Organisms_ asssociations, using text mining and data integrations on public literature and global repositories (MGnify, JGI/IMG etc.) 
+  Extracting _Processes - Environments - Organisms_ associations, using text mining and data integrations on public literature and global repositories (MGnify, JGI/IMG etc.) 
 ]
 
 
@@ -194,7 +190,7 @@
 #align(center, stack(dir: ltr, spacing: 0.8em,
   box(baseline: 50%, image("figures/microbetag_logo.png", height: 2.6cm)),
   box(baseline: 50%, inset: 0.55em, radius: 6pt, fill: rgb("#e0c8f0"), text(size: 15pt)[
-    turns the hairball into *testable hypotheses*
+    turns the hairball into #key[testable hypotheses]
   ]),
 ))
 #v(1.5fr)
@@ -273,6 +269,11 @@
 
 // ---- intro 1: from genome to phenotype ----
 == What is a genome-scale metabolic model?
+
+#v(0.5em)
+#align(center, text(size: 0.7em)[_"But how did you get the seed complementarities?"_])
+
+
 #let gem-step(title, body, fill: rgb("#f3eaf9")) = box(
   width: 100%, height: 5cm, inset: 0.4em, radius: 6pt, fill: fill, stroke: 1pt + rgb("#6a3d8a"),
   align(center + horizon)[
@@ -299,14 +300,14 @@
   gem-arrow,
   gem-step([Constraints], [steady state \ *S·v = 0* \ flux bounds, medium]),
   gem-arrow,
-  gem-step([Predictions], [growth, uptake & secretion, essential genes, *exchanges*], fill: rgb("#e0c8f0")),
+  gem-step([Predictions], [growth, uptake & secretion, essential genes, #key[exchanges]], fill: rgb("#e0c8f0")),
   ..("annotation", "reconstruction", "", "", "simulation").map(l => (
     align(center, text(size: 12pt, fill: luma(110), style: "italic", l)), [])).flatten().slice(0, 9),
 )
 
 #v(0.8em)
 #align(center, box(inset: 0.6em, radius: 6pt, fill: rgb("#e0c8f0"), text(size: 16pt)[
-  A GEM is a *computable map* of everything an organism can do metabolically
+  A GEM is a #key[computable map] of everything an organism can do metabolically
 ]))
 #v(0.6em)
 
@@ -463,15 +464,48 @@
 )
 
 
-// Final slide: thanks + questions
-#ending-slide(title: [Thanks for listening !])[
-  \
-  I am happy to take your questions!
+// ---- ideas to discuss (placeholders in [ ] to fill in) ----
+== Ideas to discuss
+#let idea(title, body, fill: rgb("#f3eaf9")) = box(
+  width: 100%, height: 5.2cm, inset: 0.55em, radius: 6pt, fill: fill, stroke: 0.8pt + rgb("#6a3d8a"),
+  [#text(size: 14pt, weight: "bold", fill: rgb("#6a3d8a"), title) #v(0.2em) #text(size: 12.5pt, body)],
+)
+#v(0.4em)
+#grid(
+  columns: (1fr, 1fr),
+  column-gutter: 0.8em,
+  row-gutter: 0.8em,
+  idea([What I bring], [
+    - amplicon & metagenomics workflows (`PEMA`, `metaGOflow`)
+    - co-occurrence network annotation (`prego`, `microbetag`)
+    - metabolic modelling (`DNNGIOR`, `dingo`)
+    - growth data (for modeling parameters tuning and validation) (`mgrowthdb`)
+  ]),
+  idea([Where I'm heading], [
+    How the *architecture of metabolic networks* shapes microbial interactions -- and how they *evolve*
+  ]),
+  idea([Possible bridges with your lab], [
+    I'd love to learn more about what you are currently working on, and how my so-far or futuretoolkit could be of use.
+  ]),
+  idea([Open question], align(center + horizon, text(size: 20pt, weight: "bold", fill: rgb("#d2700e"))[What would you need most?]),
+    fill: rgb("#e0c8f0")),
+)
+#v(1fr)
 
-  #v(3.5em)
-  #set text(0.75em)
-  (
-    Slides available on 
-    #link("https://github.com/hariszaf/presentations/MYWORK/main.pdf")[GitHub]
+// ---- final slide: thanks + QR codes + contact ----
+#ending-slide(title: [Thanks for listening!])[
+  I am happy to take your questions!
+  #v(0.8em)
+  #grid(
+    columns: (auto, auto, auto),
+    column-gutter: 2em,
+    align: horizon,
+    qr("https://hariszaf.github.io/", caption: [my website], size: 3.2cm),
+    qr("https://github.com/hariszaf/presentations/tree/my-trajectory/MYWORK/main.pdf", caption: [Get these slides], size: 3.2cm),
+    align(left, text(size: 14pt)[
+      #link("mailto:haris.zafr@gmail.com")[haris.zafr\@gmail.com] \
+      #link("https://hariszaf.github.io")[hariszaf.github.io]
+    ]),
   )
+  #place(bottom + right, dx: 1em, dy: 1em, image("figures/logo2_faded.png", width: 16%))
 ]
